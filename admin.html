@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LUMIÈRE | Executive Atelier & Concierge Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body { background: #F6F1EB; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; display: flex; height: 100vh; overflow: hidden; }
+        
+        /* SIDEBAR */
+        .admin-sidebar { width: 280px; background: #111; color: #FAF7F2; display: flex; flex-direction: column; flex-shrink: 0; border-right: 1px solid rgba(255,255,255,0.05); }
+        .sidebar-brand { padding: 35px 30px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-brand h2 { font-family: 'Playfair Display', serif; font-size: 24px; letter-spacing: 5px; margin: 0; color: white; }
+        .sidebar-brand p { font-size: 10px; letter-spacing: 2px; color: #c5a059; margin-top: 5px; text-transform: uppercase; }
+        
+        .sidebar-nav { list-style: none; padding: 25px 0; margin: 0; flex-grow: 1; overflow-y: auto; }
+        .sidebar-nav li { padding: 14px 30px; font-size: 13px; letter-spacing: 1px; color: #bbb; cursor: pointer; display: flex; align-items: center; gap: 12px; transition: all 0.25s; text-transform: uppercase; font-weight: 500; }
+        .sidebar-nav li:hover { color: white; background: rgba(255,255,255,0.04); }
+        .sidebar-nav li.active { color: white; background: #732a48; border-left: 4px solid #c5a059; font-weight: 600; }
+        
+        .sidebar-footer { padding: 20px 30px; border-top: 1px solid rgba(255,255,255,0.1); }
+        .back-boutique-btn { display: block; width: 100%; text-align: center; padding: 10px; background: rgba(255,255,255,0.1); color: white; text-decoration: none; border-radius: 6px; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; transition: 0.3s; }
+        .back-boutique-btn:hover { background: white; color: black; }
+
+        /* MAIN CONTENT AREA */
+        .admin-main { flex-grow: 1; display: flex; flex-direction: column; overflow-y: auto; background: #FAF7F2; }
+        .admin-header { padding: 20px 40px; background: white; border-bottom: 1px solid #eae5de; display: flex; justify-content: space-between; align-items: center; }
+        .admin-header h1 { font-family: 'Playfair Display', serif; font-size: 26px; margin: 0; }
+        .admin-profile { display: flex; align-items: center; gap: 15px; }
+        .admin-badge { background: #732a48; color: white; padding: 6px 14px; border-radius: 20px; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; font-weight: 600; }
+
+        .admin-body { padding: 40px; }
+        .admin-tab { display: none; }
+        .admin-tab.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* METRIC CARDS */
+        .metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 35px; }
+        .metric-card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid #eee; display: flex; flex-direction: column; justify-content: space-between; }
+        .metric-card p { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: #888; margin: 0 0 10px 0; }
+        .metric-card h3 { font-family: 'Playfair Display', serif; font-size: 32px; margin: 0; color: #111; }
+        .metric-trend { font-size: 11px; margin-top: 10px; color: #27ae60; font-weight: 500; }
+
+        /* TABLES */
+        .admin-table-container { background: white; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid #eee; overflow: hidden; margin-top: 20px; }
+        .table-actions { padding: 20px 25px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f0f0f0; gap: 15px; flex-wrap: wrap; }
+        .admin-table { width: 100%; border-collapse: collapse; text-align: left; }
+        .admin-table th { padding: 14px 20px; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #777; background: #FAF7F2; border-bottom: 1px solid #eae5de; font-weight: 600; }
+        .admin-table td { padding: 14px 20px; font-size: 13px; border-bottom: 1px solid #f0f0f0; color: #333; }
+        .admin-table tr:hover td { background: #fdfbf9; }
+
+        /* BUTTONS & CONTROLS */
+        .btn-luxury { background: #732a48; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 600; transition: 0.3s; }
+        .btn-luxury:hover { background: #551d33; }
+        .btn-dark { background: #111; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 600; }
+        .btn-dark:hover { background: #333; }
+        .btn-outline { background: transparent; border: 1px solid #ccc; color: #444; padding: 6px 12px; border-radius: 4px; font-size: 11px; cursor: pointer; text-transform: uppercase; }
+        .btn-outline:hover { background: #f0f0f0; }
+        .btn-danger { background: #e74c3c; color: white; border: none; padding: 6px 12px; border-radius: 4px; font-size: 11px; cursor: pointer; }
+
+        .search-admin { padding: 8px 16px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px; width: 260px; outline: none; }
+        .filter-select { padding: 8px 14px; border: 1px solid #ddd; border-radius: 6px; font-size: 12px; outline: none; background: white; }
+
+        /* MODAL */
+        .admin-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 9999; justify-content: center; align-items: center; }
+        .admin-modal-box { background: white; padding: 35px; border-radius: 12px; width: 600px; max-height: 85vh; overflow-y: auto; position: relative; box-shadow: 0 20px 50px rgba(0,0,0,0.2); }
+        .admin-modal-box h2 { font-family: 'Playfair Display', serif; font-size: 24px; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid #eee; }
+        .form-row { margin-bottom: 15px; }
+        .form-row label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #666; margin-bottom: 6px; }
+        .form-row input, .form-row select, .form-row textarea { width: 100%; padding: 10px 14px; border: 1px solid #ddd; border-radius: 6px; font-family: 'Poppins', sans-serif; font-size: 13px; outline: none; }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <div class="admin-sidebar">
+        <div class="sidebar-brand">
+            <h2>LUMIÈRE</h2>
+            <p>Executive Atelier</p>
+        </div>
+        <ul class="sidebar-nav">
+            <li class="active" onclick="switchAdminTab('overview')">📊 Overview</li>
+            <li onclick="switchAdminTab('products')">💎 Products & Catalog</li>
+            <li onclick="switchAdminTab('orders')">📦 Orders & Tracking</li>
+            <li onclick="switchAdminTab('returns')">🔄 Returns & Refunds</li>
+            <li onclick="switchAdminTab('customers')">👥 Customer Directory</li>
+            <li onclick="switchAdminTab('coupons')">🏷️ Coupons & Offers</li>
+            <li onclick="switchAdminTab('inventory')">⚠️ Inventory Alerts</li>
+        </ul>
+        <div class="sidebar-footer">
+            <a href="/" class="back-boutique-btn">← Return to Boutique</a>
+        </div>
+    </div>
+
+    <!-- MAIN PANEL -->
+    <div class="admin-main">
+        <div class="admin-header">
+            <h1 id="tabHeading">Executive Overview</h1>
+            <div class="admin-profile">
+                <span class="admin-badge">Admin Access</span>
+                <span id="adminName" style="font-size: 13px; font-weight: 500;">Concierge Director</span>
+                <button class="btn-outline" onclick="logoutAdmin()" style="margin-left: 10px;">Logout</button>
+            </div>
+        </div>
+
+        <div class="admin-body">
+            <!-- 1. OVERVIEW TAB -->
+            <div id="tab-overview" class="admin-tab active">
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <p>Total Revenue</p>
+                        <h3 id="statSales">$0.00</h3>
+                        <span class="metric-trend">Verified via Database</span>
+                    </div>
+                    <div class="metric-card">
+                        <p>Total Orders</p>
+                        <h3 id="statOrders">0</h3>
+                        <span class="metric-trend">Across All Stages</span>
+                    </div>
+                    <div class="metric-card">
+                        <p>Registered Members</p>
+                        <h3 id="statCustomers">0</h3>
+                        <span class="metric-trend">Loyalty Accounts</span>
+                    </div>
+                    <div class="metric-card">
+                        <p>Low Stock Items</p>
+                        <h3 id="statLowStock" style="color: #e67e22;">0</h3>
+                        <span class="metric-trend" style="color: #e67e22;">Requires Attention</span>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 30px;">
+                    <div style="background: white; padding: 25px; border-radius: 12px; border: 1px solid #eee;">
+                        <h3 style="font-family: 'Playfair Display', serif; font-size: 18px; margin-bottom: 15px;">Revenue Velocity Breakdown</h3>
+                        <div style="height: 180px; display: flex; align-items: flex-end; gap: 25px; padding-top: 20px; border-bottom: 1px solid #eee;">
+                            <div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                                <div style="width: 100%; height: 120px; background: #732a48; border-radius: 4px;"></div>
+                                <span style="font-size: 10px; color: #888;">Skincare</span>
+                            </div>
+                            <div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                                <div style="width: 100%; height: 90px; background: #c5a059; border-radius: 4px;"></div>
+                                <span style="font-size: 10px; color: #888;">Haircare</span>
+                            </div>
+                            <div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                                <div style="width: 100%; height: 140px; background: #111; border-radius: 4px;"></div>
+                                <span style="font-size: 10px; color: #888;">Signature Masques</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="background: white; padding: 25px; border-radius: 12px; border: 1px solid #eee;">
+                        <h3 style="font-family: 'Playfair Display', serif; font-size: 18px; margin-bottom: 15px;">Order Status Mix</h3>
+                        <div style="display: flex; flex-direction: column; gap: 12px; font-size: 13px;">
+                            <div style="display: flex; justify-content: space-between;"><span>Delivered</span><strong id="mixDelivered" style="color: #27ae60;">0</strong></div>
+                            <div style="display: flex; justify-content: space-between;"><span>In Transit / Shipped</span><strong id="mixShipped" style="color: #8e44ad;">0</strong></div>
+                            <div style="display: flex; justify-content: space-between;"><span>Processing / Packed</span><strong id="mixProcessing" style="color: #f39c12;">0</strong></div>
+                            <div style="display: flex; justify-content: space-between;"><span>Return Requests</span><strong id="mixReturns" style="color: #c0392b;">0</strong></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="admin-table-container">
+                    <div class="table-actions">
+                        <h3 style="font-family: 'Playfair Display', serif; font-size: 18px; margin: 0;">Recent Orders</h3>
+                    </div>
+                    <table class="admin-table" id="recentOrdersTable">
+                        <thead>
+                            <tr>
+                                <th>Order #</th>
+                                <th>Customer</th>
+                                <th>Total</th>
+                                <th>Payment</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 2. PRODUCTS TAB -->
+            <div id="tab-products" class="admin-tab">
+                <div class="admin-table-container">
+                    <div class="table-actions">
+                        <div style="display: flex; gap: 12px; align-items: center;">
+                            <input type="text" class="search-admin" placeholder="Search catalog..." id="adminProductSearch" oninput="filterAdminProducts()">
+                            <select class="filter-select" id="adminCategoryFilter" onchange="filterAdminProducts()">
+                                <option value="">All Categories</option>
+                                <option value="skincare">Skincare</option>
+                                <option value="haircare">Haircare</option>
+                            </select>
+                        </div>
+                        <button class="btn-luxury" onclick="openAddProductModal()">+ Add New Product</button>
+                    </div>
+                    <table class="admin-table" id="adminProductsTable">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Category</th>
+                                <th>Subcategory</th>
+                                <th>Price</th>
+                                <th>Stock</th>
+                                <th>Rating</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 3. ORDERS & TRACKING TAB -->
+            <div id="tab-orders" class="admin-tab">
+                <div class="admin-table-container">
+                    <div class="table-actions">
+                        <div style="display: flex; gap: 12px; align-items: center;">
+                            <input type="text" class="search-admin" placeholder="Search by Order # or Name..." id="adminOrderSearch" oninput="loadAdminOrders()">
+                            <select class="filter-select" id="adminOrderStatusFilter" onchange="loadAdminOrders()">
+                                <option value="">All Statuses</option>
+                                <option value="Order Placed">Order Placed</option>
+                                <option value="Confirmed">Confirmed</option>
+                                <option value="Processing">Processing</option>
+                                <option value="Packed">Packed</option>
+                                <option value="Shipped">Shipped</option>
+                                <option value="Out for Delivery">Out for Delivery</option>
+                                <option value="Delivered">Delivered</option>
+                                <option value="Cancelled">Cancelled</option>
+                                <option value="Return Requested">Return Requested</option>
+                            </select>
+                        </div>
+                    </div>
+                    <table class="admin-table" id="adminOrdersTable">
+                        <thead>
+                            <tr>
+                                <th>Order #</th>
+                                <th>Customer Details</th>
+                                <th>Items</th>
+                                <th>Amount</th>
+                                <th>Payment</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 4. RETURNS & REFUNDS TAB -->
+            <div id="tab-returns" class="admin-tab">
+                <div class="admin-table-container">
+                    <div class="table-actions">
+                        <h3 style="font-family: 'Playfair Display', serif; font-size: 18px; margin: 0;">Customer Return & Replacement Requests</h3>
+                    </div>
+                    <table class="admin-table" id="adminReturnsTable">
+                        <thead>
+                            <tr>
+                                <th>Order #</th>
+                                <th>Customer</th>
+                                <th>Reason</th>
+                                <th>Amount</th>
+                                <th>Refund Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 5. CUSTOMERS TAB -->
+            <div id="tab-customers" class="admin-tab">
+                <div class="admin-table-container">
+                    <div class="table-actions">
+                        <h3 style="font-family: 'Playfair Display', serif; font-size: 18px; margin: 0;">Registered Customer Directory</h3>
+                    </div>
+                    <table class="admin-table" id="adminCustomersTable">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Skin / Hair Profile</th>
+                                <th>Orders</th>
+                                <th>Lifetime Spend</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 6. COUPONS TAB -->
+            <div id="tab-coupons" class="admin-tab">
+                <div class="admin-table-container">
+                    <div class="table-actions">
+                        <h3 style="font-family: 'Playfair Display', serif; font-size: 18px; margin: 0;">Promotional Coupons & Member Codes</h3>
+                        <button class="btn-luxury" onclick="openAddCouponModal()">+ Create New Coupon</button>
+                    </div>
+                    <table class="admin-table" id="adminCouponsTable">
+                        <thead>
+                            <tr>
+                                <th>Code</th>
+                                <th>Type</th>
+                                <th>Value</th>
+                                <th>Min Subtotal</th>
+                                <th>Redemptions</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 7. INVENTORY TAB -->
+            <div id="tab-inventory" class="admin-tab">
+                <div class="admin-table-container">
+                    <div class="table-actions">
+                        <h3 style="font-family: 'Playfair Display', serif; font-size: 18px; margin: 0;">Inventory Monitoring & Restock Atelier</h3>
+                    </div>
+                    <table class="admin-table" id="adminInventoryTable">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Category</th>
+                                <th>Current Stock</th>
+                                <th>Status</th>
+                                <th>Quick Restock</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- MODAL: ADD / EDIT PRODUCT -->
+    <div id="productModal" class="admin-modal">
+        <div class="admin-modal-box">
+            <span class="close-btn" onclick="closeProductModal()">&times;</span>
+            <h2 id="productModalTitle">Add New Formulation</h2>
+            <input type="hidden" id="prodEditId">
+            <div class="form-row">
+                <label>Product Name</label>
+                <input type="text" id="prodName" required placeholder="e.g. Celestial Squalane Dew">
+            </div>
+            <div style="display: flex; gap: 15px;">
+                <div class="form-row" style="flex: 1;">
+                    <label>Category</label>
+                    <select id="prodCategory">
+                        <option value="skincare">Skincare</option>
+                        <option value="haircare">Haircare</option>
+                    </select>
+                </div>
+                <div class="form-row" style="flex: 1;">
+                    <label>Subcategory</label>
+                    <input type="text" id="prodSubcategory" placeholder="serum, toner, cleanser, mask, oil">
+                </div>
+            </div>
+            <div style="display: flex; gap: 15px;">
+                <div class="form-row" style="flex: 1;">
+                    <label>Price ($)</label>
+                    <input type="number" step="0.01" id="prodPrice" required placeholder="45.00">
+                </div>
+                <div class="form-row" style="flex: 1;">
+                    <label>Discount Price ($ - Optional)</label>
+                    <input type="number" step="0.01" id="prodDiscountPrice" placeholder="39.00">
+                </div>
+                <div class="form-row" style="flex: 1;">
+                    <label>Stock Count</label>
+                    <input type="number" id="prodStock" value="50">
+                </div>
+            </div>
+            <div class="form-row">
+                <label>Image Filename or URL</label>
+                <input type="text" id="prodImage" list="imagePresets" placeholder="e.g. calmroot-centella-toner.jpeg or https://...">
+                <datalist id="imagePresets">
+                    <option value="calmroot-centella-toner.jpeg">
+                    <option value="clearpath-niacinamide-booster.png">
+                    <option value="dewbalance-hydrating-cleanser.jpeg">
+                    <option value="glowveil-vitamin-c-essence.jpeg">
+                    <option value="nightbloom-retinol-emulsion.jpeg">
+                    <option value="renewleaf-enzyme-mask.jpeg">
+                    <option value="sunnest-mineral-spf40.jpeg">
+                    <option value="prengee-dermatologist-cream.png">
+                    <option value="averelle-peptide-repair-serum.png">
+                    <option value="vellmora-intensive-repair-masque.png">
+                    <option value="virelle-scalp-renewal-elixir.png">
+                    <option value="orivelle-hydrasilk-conditioner.png">
+                    <option value="nourea-scalp-balance-serum.png">
+                    <option value="lunea-intense-moisture-masque.png">
+                    <option value="eclat-heat-defense-shine-mist.png">
+                    <option value="lumiere-placeholder.svg">
+                    <option value="20260128_1731_image.png">
+                    <option value="20260211_1228_image (1).png">
+                    <option value="20260211_1230_image (1).png">
+                    <option value="20260211_1232_image (1).png">
+                    <option value="20260211_1233_image (1).png">
+                    <option value="20260211_1243_image (1) (1).png">
+                    <option value="20260211_1243_image.png">
+                    <option value="20260211_1244_image.png">
+                    <option value="20260211_1247_image (1).png">
+                </datalist>
+            </div>
+            <div class="form-row">
+                <label>Description</label>
+                <textarea id="prodDesc" rows="3"></textarea>
+            </div>
+            <div class="form-row">
+                <label>Key Ingredients</label>
+                <textarea id="prodIngredients" rows="2"></textarea>
+            </div>
+            <div class="form-row">
+                <label>Usage Instructions</label>
+                <textarea id="prodUsage" rows="2"></textarea>
+            </div>
+            <button class="btn-luxury" style="width: 100%; margin-top: 10px;" onclick="saveAdminProduct()">Save Formulation</button>
+        </div>
+    </div>
+
+    <!-- MODAL: MANAGE ORDER & TRACKING -->
+    <div id="orderManageModal" class="admin-modal">
+        <div class="admin-modal-box">
+            <span class="close-btn" onclick="closeOrderModal()">&times;</span>
+            <h2 id="manageOrderNumber">Order #LUM-123456</h2>
+            <div id="manageOrderDetails" style="font-size: 13px; line-height: 1.6; margin-bottom: 20px; background: #FAF7F2; padding: 15px; border-radius: 8px;"></div>
+            
+            <h4 style="font-size: 13px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; color: #732a48;">Update Tracking & Status</h4>
+            <div class="form-row">
+                <label>Order Stage</label>
+                <select id="updateOrderStatusSelect">
+                    <option value="Order Placed">Order Placed</option>
+                    <option value="Confirmed">Confirmed</option>
+                    <option value="Processing">Processing</option>
+                    <option value="Packed">Packed</option>
+                    <option value="Shipped">Shipped</option>
+                    <option value="Out for Delivery">Out for Delivery</option>
+                    <option value="Delivered">Delivered</option>
+                    <option value="Cancelled">Cancelled</option>
+                </select>
+            </div>
+            <div class="form-row">
+                <label>Tracking Status Note (Visible to Customer)</label>
+                <input type="text" id="updateTrackingNote" placeholder="e.g. Hand-packaged in luxury protective casing.">
+            </div>
+            <div class="form-row">
+                <label>Fulfillment Facility / Location</label>
+                <input type="text" id="updateTrackingLocation" value="Lumiere Fulfillment Atelier, Bengaluru">
+            </div>
+            <button class="btn-luxury" style="width: 100%; margin-top: 10px;" onclick="submitOrderStatusUpdate()">Push Live Status Update</button>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD COUPON -->
+    <div id="couponModal" class="admin-modal">
+        <div class="admin-modal-box" style="width: 450px;">
+            <span class="close-btn" onclick="closeCouponModal()">&times;</span>
+            <h2>Create New Promo Code</h2>
+            <div class="form-row">
+                <label>Coupon Code</label>
+                <input type="text" id="cpnCode" placeholder="e.g. GLOW30" style="text-transform: uppercase;">
+            </div>
+            <div style="display: flex; gap: 15px;">
+                <div class="form-row" style="flex: 1;">
+                    <label>Discount Type</label>
+                    <select id="cpnType">
+                        <option value="percentage">Percentage (%)</option>
+                        <option value="fixed">Fixed Amount ($)</option>
+                    </select>
+                </div>
+                <div class="form-row" style="flex: 1;">
+                    <label>Discount Value</label>
+                    <input type="number" id="cpnValue" placeholder="15">
+                </div>
+            </div>
+            <div style="display: flex; gap: 15px;">
+                <div class="form-row" style="flex: 1;">
+                    <label>Min Order Subtotal ($)</label>
+                    <input type="number" id="cpnMinOrder" value="0">
+                </div>
+                <div class="form-row" style="flex: 1;">
+                    <label>Usage Limit</label>
+                    <input type="number" id="cpnLimit" value="200">
+                </div>
+            </div>
+            <button class="btn-luxury" style="width: 100%; margin-top: 15px;" onclick="saveAdminCoupon()">Activate Coupon</button>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="adminToast" style="display:none; position: fixed; bottom: 30px; right: 30px; background: #111; color: white; padding: 15px 25px; border-radius: 8px; font-size: 13px; z-index: 99999; border-left: 4px solid #732a48;"></div>
+
+    <script>
+        let allProducts = [];
+        let activeManagingOrder = null;
+
+        function getAuthToken() {
+            return localStorage.getItem("lumiere_token");
+        }
+
+        function showAdminToast(msg) {
+            const toast = document.getElementById("adminToast");
+            toast.innerText = msg;
+            toast.style.display = "block";
+            setTimeout(() => { toast.style.display = "none"; }, 3000);
+        }
+
+        async function verifyAdminAuth() {
+            const token = getAuthToken();
+            if (!token) {
+                alert("Administrator access requires authentication.");
+                window.location.href = "/";
+                return;
+            }
+            try {
+                const res = await fetch("/api/auth/me", {
+                    headers: { "Authorization": `Bearer ${token}` }
+                });
+                if (res.status === 401 || res.status === 403) {
+                    alert("Unauthorized. Admin privileges required.");
+                    window.location.href = "/";
+                    return;
+                }
+                const data = await res.json();
+                if (data.user.role !== "admin") {
+                    alert("Forbidden. Customer accounts cannot access the Executive Atelier.");
+                    window.location.href = "/";
+                    return;
+                }
+                document.getElementById("adminName").innerText = data.user.name;
+                loadDashboardMetrics();
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function switchAdminTab(tabName) {
+            document.querySelectorAll(".sidebar-nav li").forEach(li => li.classList.remove("active"));
+            event.currentTarget.classList.add("active");
+
+            document.querySelectorAll(".admin-tab").forEach(tab => tab.classList.remove("active"));
+            document.getElementById(`tab-${tabName}`).classList.add("active");
+
+            const titles = {
+                'overview': 'Executive Overview',
+                'products': 'Product Catalog Management',
+                'orders': 'Orders & Luxury Tracking Logistics',
+                'returns': 'Customer Returns & Resolution Desk',
+                'customers': 'VIP Customer Directory',
+                'coupons': 'Promotions & Coupon Management',
+                'inventory': 'Inventory Control Atelier'
+            };
+            document.getElementById("tabHeading").innerText = titles[tabName] || "Admin Dashboard";
+
+            if (tabName === 'overview') loadDashboardMetrics();
+            if (tabName === 'products') loadAdminProducts();
+            if (tabName === 'orders') loadAdminOrders();
+            if (tabName === 'returns') loadAdminReturns();
+            if (tabName === 'customers') loadAdminCustomers();
+            if (tabName === 'coupons') loadAdminCoupons();
+            if (tabName === 'inventory') loadAdminInventory();
+        }
+
+        async function loadDashboardMetrics() {
+            const res = await fetch("/api/admin/metrics", {
+                headers: { "Authorization": `Bearer ${getAuthToken()}` }
+            });
+            const data = await res.json();
+            if (data.metrics) {
+                document.getElementById("statSales").innerText = `$${data.metrics.total_sales.toFixed(2)}`;
+                document.getElementById("statOrders").innerText = data.metrics.total_orders;
+                document.getElementById("statCustomers").innerText = data.metrics.total_customers;
+                document.getElementById("statLowStock").innerText = data.metrics.low_stock_count;
+            }
+
+            // Populate recent orders
+            const tbody = document.querySelector("#recentOrdersTable tbody");
+            tbody.innerHTML = "";
+            (data.recent_orders || []).forEach(o => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td><strong>${o.order_number}</strong></td>
+                    <td>${o.customer_name}</td>
+                    <td>$${o.total_amount.toFixed(2)}</td>
+                    <td><span class="status-badge ${o.payment_status === 'Paid' ? 'badge-confirmed' : 'badge-placed'}">${o.payment_status}</span></td>
+                    <td><span class="status-badge badge-${o.order_status.toLowerCase().replace(/ /g, '_')}">${o.order_status}</span></td>
+                    <td>${new Date(o.created_at).toLocaleDateString()}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function loadAdminProducts() {
+            const res = await fetch("/api/products");
+            const data = await res.json();
+            allProducts = data.products || [];
+            renderAdminProducts(allProducts);
+        }
+
+        function filterAdminProducts() {
+            const term = document.getElementById("adminProductSearch").value.toLowerCase();
+            const cat = document.getElementById("adminCategoryFilter").value.toLowerCase();
+            const filtered = allProducts.filter(p => {
+                const matchName = p.name.toLowerCase().includes(term) || p.subcategory.toLowerCase().includes(term);
+                const matchCat = cat === "" || p.category.toLowerCase() === cat;
+                return matchName && matchCat;
+            });
+            renderAdminProducts(filtered);
+        }
+
+        function renderAdminProducts(products) {
+            const tbody = document.querySelector("#adminProductsTable tbody");
+            tbody.innerHTML = "";
+            products.forEach(p => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td style="display: flex; align-items: center; gap: 12px;">
+                        <img src="${p.image}" style="width: 40px; height: 40px; border-radius: 6px; object-fit: cover;">
+                        <strong>${p.name}</strong>
+                    </td>
+                    <td style="text-transform: capitalize;">${p.category}</td>
+                    <td style="text-transform: capitalize;">${p.subcategory || 'N/A'}</td>
+                    <td>$${p.price.toFixed(2)}</td>
+                    <td>
+                        <input type="number" value="${p.stock}" style="width: 60px; padding: 4px; border: 1px solid #ccc; border-radius: 4px;" onchange="quickUpdateStock(${p.id}, this.value)">
+                    </td>
+                    <td>★ ${p.rating} (${p.review_count})</td>
+                    <td>
+                        <button class="btn-outline" onclick="editProduct(${p.id})">Edit</button>
+                        <button class="btn-danger" onclick="deleteProduct(${p.id})" style="margin-left: 5px;">Delete</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function quickUpdateStock(id, stock) {
+            await fetch(`/api/admin/products/${id}/stock`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json", "Authorization": `Bearer ${getAuthToken()}` },
+                body: JSON.stringify({ stock: parseInt(stock) })
+            });
+            showAdminToast("Stock count updated.");
+        }
+
+        function openAddProductModal() {
+            document.getElementById("productModalTitle").innerText = "Add New Formulation";
+            document.getElementById("prodEditId").value = "";
+            document.getElementById("prodName").value = "";
+            document.getElementById("prodSubcategory").value = "";
+            document.getElementById("prodPrice").value = "";
+            document.getElementById("prodDiscountPrice").value = "";
+            document.getElementById("prodStock").value = "50";
+            document.getElementById("prodImage").value = "20260128_1731_image.png";
+            document.getElementById("prodDesc").value = "";
+            document.getElementById("prodIngredients").value = "";
+            document.getElementById("prodUsage").value = "";
+            document.getElementById("productModal").style.display = "flex";
+        }
+
+        function editProduct(id) {
+            const p = allProducts.find(item => item.id === id);
+            if (!p) return;
+            document.getElementById("productModalTitle").innerText = "Edit Formulation";
+            document.getElementById("prodEditId").value = p.id;
+            document.getElementById("prodName").value = p.name;
+            document.getElementById("prodCategory").value = p.category;
+            document.getElementById("prodSubcategory").value = p.subcategory || "";
+            document.getElementById("prodPrice").value = p.price;
+            document.getElementById("prodDiscountPrice").value = p.discount_price || "";
+            document.getElementById("prodStock").value = p.stock;
+            document.getElementById("prodImage").value = p.image;
+            document.getElementById("prodDesc").value = p.description || "";
+            document.getElementById("prodIngredients").value = p.ingredients || "";
+            document.getElementById("prodUsage").value = p.usage_instructions || "";
+            document.getElementById("productModal").style.display = "flex";
+        }
+
+        function closeProductModal() {
+            document.getElementById("productModal").style.display = "none";
+        }
+
+        async function saveAdminProduct() {
+            const id = document.getElementById("prodEditId").value;
+            const payload = {
+                name: document.getElementById("prodName").value,
+                category: document.getElementById("prodCategory").value,
+                subcategory: document.getElementById("prodSubcategory").value,
+                price: parseFloat(document.getElementById("prodPrice").value),
+                discount_price: document.getElementById("prodDiscountPrice").value ? parseFloat(document.getElementById("prodDiscountPrice").value) : null,
+                stock: parseInt(document.getElementById("prodStock").value),
+                image: document.getElementById("prodImage").value,
+                description: document.getElementById("prodDesc").value,
+                ingredients: document.getElementById("prodIngredients").value,
+                usage_instructions: document.getElementById("prodUsage").value
+            };
+
+            const url = id ? `/api/admin/products/${id}` : "/api/admin/products";
+            const method = id ? "PUT" : "POST";
+
+            const res = await fetch(url, {
+                method: method,
+                headers: { "Content-Type": "application/json", "Authorization": `Bearer ${getAuthToken()}` },
+                body: JSON.stringify(payload)
+            });
+            if (res.ok) {
+                closeProductModal();
+                showAdminToast("Formulation saved successfully.");
+                loadAdminProducts();
+            } else {
+                alert("Error saving formulation.");
+            }
+        }
+
+        async function deleteProduct(id) {
+            if (!confirm("Are you sure you want to delete this formulation?")) return;
+            const res = await fetch(`/api/admin/products/${id}`, {
+                method: "DELETE",
+                headers: { "Authorization": `Bearer ${getAuthToken()}` }
+            });
+            if (res.ok) {
+                showAdminToast("Product deleted.");
+                loadAdminProducts();
+            }
+        }
+
+        // ORDERS MANAGEMENT
+        let currentOrders = [];
+        async function loadAdminOrders() {
+            const status = document.getElementById("adminOrderStatusFilter").value;
+            const search = document.getElementById("adminOrderSearch").value;
+            const res = await fetch(`/api/admin/orders?status=${encodeURIComponent(status)}&search=${encodeURIComponent(search)}`, {
+                headers: { "Authorization": `Bearer ${getAuthToken()}` }
+            });
+            const data = await res.json();
+            currentOrders = data.orders || [];
+            
+            const tbody = document.querySelector("#adminOrdersTable tbody");
+            tbody.innerHTML = "";
+            currentOrders.forEach(o => {
+                const tr = document.createElement("tr");
+                const itemsSummary = (o.items || []).map(i => `${i.quantity}x ${i.product_name}`).join(", ");
+                tr.innerHTML = `
+                    <td><strong>${o.order_number}</strong><br><span style="font-size: 11px; color: #888;">${new Date(o.created_at).toLocaleDateString()}</span></td>
+                    <td><strong>${o.customer_name}</strong><br><span style="font-size: 11px; color: #888;">${o.customer_phone}</span></td>
+                    <td style="max-width: 250px; font-size: 12px; color: #555;">${itemsSummary}</td>
+                    <td><strong>$${o.total_amount.toFixed(2)}</strong></td>
+                    <td>${o.payment_method} <br><span class="status-badge ${o.payment_status === 'Paid' ? 'badge-confirmed' : 'badge-placed'}">${o.payment_status}</span></td>
+                    <td><span class="status-badge badge-${o.order_status.toLowerCase().replace(/ /g, '_')}">${o.order_status}</span></td>
+                    <td><button class="btn-luxury" style="padding: 6px 12px;" onclick="manageOrder('${o.order_number}')">Manage</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function manageOrder(orderNum) {
+            const ord = currentOrders.find(o => o.order_number === orderNum);
+            if (!ord) return;
+            activeManagingOrder = ord;
+            document.getElementById("manageOrderNumber").innerText = `Order #${ord.order_number}`;
+            document.getElementById("manageOrderDetails").innerHTML = `
+                <p><strong>Customer:</strong> ${ord.customer_name} (${ord.customer_email} | ${ord.customer_phone})</p>
+                <p><strong>Shipping To:</strong> ${ord.shipping_address}, ${ord.city} - ${ord.zip_code}</p>
+                <p><strong>Shipping Method:</strong> ${ord.shipping_method}</p>
+                <p><strong>Total Amount:</strong> $${ord.total_amount.toFixed(2)} (${ord.payment_method} - ${ord.payment_status})</p>
+            `;
+            document.getElementById("updateOrderStatusSelect").value = ord.order_status;
+            document.getElementById("updateTrackingNote").value = `Order status transitioned to ${ord.order_status}.`;
+            document.getElementById("orderManageModal").style.display = "flex";
+        }
+
+        function closeOrderModal() {
+            document.getElementById("orderManageModal").style.display = "none";
+        }
+
+        async function submitOrderStatusUpdate() {
+            if (!activeManagingOrder) return;
+            const newStatus = document.getElementById("updateOrderStatusSelect").value;
+            const note = document.getElementById("updateTrackingNote").value;
+            const loc = document.getElementById("updateTrackingLocation").value;
+
+            const res = await fetch(`/api/admin/orders/${activeManagingOrder.order_number}/status`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json", "Authorization": `Bearer ${getAuthToken()}` },
+                body: JSON.stringify({ order_status: newStatus, tracking_note: note, location: loc })
+            });
+            if (res.ok) {
+                closeOrderModal();
+                showAdminToast("Order status & tracking updated live.");
+                loadAdminOrders();
+            }
+        }
+
+        // RETURNS MANAGEMENT
+        async function loadAdminReturns() {
+            const res = await fetch("/api/admin/orders?status=Return%20Requested", {
+                headers: { "Authorization": `Bearer ${getAuthToken()}` }
+            });
+            const data = await res.json();
+            const tbody = document.querySelector("#adminReturnsTable tbody");
+            tbody.innerHTML = "";
+            (data.orders || []).forEach(o => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td><strong>${o.order_number}</strong></td>
+                    <td>${o.customer_name}</td>
+                    <td style="color: #c0392b; font-style: italic;">"${o.return_reason || 'Product dissatisfaction / damaged'}"</td>
+                    <td>$${o.total_amount.toFixed(2)}</td>
+                    <td><span class="status-badge badge-return_requested">${o.refund_status || 'Under Review'}</span></td>
+                    <td>
+                        <button class="btn-luxury" style="padding: 6px 12px; background: #27ae60;" onclick="handleReturnAction('${o.order_number}', 'approve')">Approve Refund</button>
+                        <button class="btn-danger" style="margin-left: 5px;" onclick="handleReturnAction('${o.order_number}', 'reject')">Reject</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function handleReturnAction(orderNum, action) {
+            const note = prompt(`Enter resolution note for customer:`, action === 'approve' ? "Return approved and full refund processed." : "Return policy exception rejected.");
+            if (note === null) return;
+            const res = await fetch(`/api/admin/orders/${orderNum}/refund-action`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json", "Authorization": `Bearer ${getAuthToken()}` },
+                body: JSON.stringify({ action: action, note: note })
+            });
+            if (res.ok) {
+                showAdminToast(`Return request ${action}d.`);
+                loadAdminReturns();
+            }
+        }
+
+        // CUSTOMERS DIRECTORY
+        async function loadAdminCustomers() {
+            const res = await fetch("/api/admin/customers", {
+                headers: { "Authorization": `Bearer ${getAuthToken()}` }
+            });
+            const data = await res.json();
+            const tbody = document.querySelector("#adminCustomersTable tbody");
+            tbody.innerHTML = "";
+            (data.customers || []).forEach(c => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td><strong>${c.name}</strong></td>
+                    <td>${c.email}</td>
+                    <td>${c.phone || 'N/A'}</td>
+                    <td><span style="font-size: 11px;">Skin: ${c.skin_type || 'Unspecified'} | Hair: ${c.hair_goals || 'Unspecified'}</span></td>
+                    <td>${c.order_count}</td>
+                    <td><strong>$${c.lifetime_spent.toFixed(2)}</strong></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // COUPONS
+        async function loadAdminCoupons() {
+            const res = await fetch("/api/admin/coupons", {
+                headers: { "Authorization": `Bearer ${getAuthToken()}` }
+            });
+            const data = await res.json();
+            const tbody = document.querySelector("#adminCouponsTable tbody");
+            tbody.innerHTML = "";
+            (data.coupons || []).forEach(cpn => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td><strong>${cpn.code}</strong></td>
+                    <td style="text-transform: capitalize;">${cpn.discount_type}</td>
+                    <td>${cpn.discount_type === 'percentage' ? cpn.discount_value + '%' : '$' + cpn.discount_value.toFixed(2)}</td>
+                    <td>$${cpn.min_order_value.toFixed(2)}</td>
+                    <td>${cpn.times_used} / ${cpn.usage_limit}</td>
+                    <td>
+                        <button class="btn-outline" onclick="toggleCoupon(${cpn.id})">${cpn.is_active ? 'Active' : 'Inactive'}</button>
+                    </td>
+                    <td>
+                        <button class="btn-danger" onclick="deleteCoupon(${cpn.id})">Delete</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function openAddCouponModal() { document.getElementById("couponModal").style.display = "flex"; }
+        function closeCouponModal() { document.getElementById("couponModal").style.display = "none"; }
+
+        async function saveAdminCoupon() {
+            const payload = {
+                code: document.getElementById("cpnCode").value,
+                discount_type: document.getElementById("cpnType").value,
+                discount_value: parseFloat(document.getElementById("cpnValue").value),
+                min_order_value: parseFloat(document.getElementById("cpnMinOrder").value),
+                usage_limit: parseInt(document.getElementById("cpnLimit").value)
+            };
+            const res = await fetch("/api/admin/coupons", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "Authorization": `Bearer ${getAuthToken()}` },
+                body: JSON.stringify(payload)
+            });
+            if (res.ok) {
+                closeCouponModal();
+                showAdminToast("Coupon created.");
+                loadAdminCoupons();
+            } else {
+                alert("Error creating coupon.");
+            }
+        }
+
+        async function toggleCoupon(id) {
+            await fetch(`/api/admin/coupons/${id}/toggle`, {
+                method: "PATCH",
+                headers: { "Authorization": `Bearer ${getAuthToken()}` }
+            });
+            showAdminToast("Coupon status updated.");
+            loadAdminCoupons();
+        }
+
+        async function deleteCoupon(id) {
+            if (!confirm("Delete coupon?")) return;
+            await fetch(`/api/admin/coupons/${id}`, {
+                method: "DELETE",
+                headers: { "Authorization": `Bearer ${getAuthToken()}` }
+            });
+            showAdminToast("Coupon removed.");
+            loadAdminCoupons();
+        }
+
+        // INVENTORY
+        async function loadAdminInventory() {
+            const res = await fetch("/api/admin/inventory", {
+                headers: { "Authorization": `Bearer ${getAuthToken()}` }
+            });
+            const data = await res.json();
+            const tbody = document.querySelector("#adminInventoryTable tbody");
+            tbody.innerHTML = "";
+            (data.inventory || []).forEach(p => {
+                const tr = document.createElement("tr");
+                const isLow = p.stock < 10;
+                const isOut = p.stock === 0;
+                tr.innerHTML = `
+                    <td><strong>${p.name}</strong></td>
+                    <td style="text-transform: capitalize;">${p.category}</td>
+                    <td><strong>${p.stock} units</strong></td>
+                    <td>
+                        <span class="status-badge ${isOut ? 'badge-cancelled' : (isLow ? 'badge-processing' : 'badge-confirmed')}">
+                            ${isOut ? 'Out of Stock' : (isLow ? 'Low Stock' : 'Optimal')}
+                        </span>
+                    </td>
+                    <td>
+                        <button class="btn-dark" style="padding: 4px 10px;" onclick="quickUpdateStock(${p.id}, ${p.stock + 25}); loadAdminInventory();">+25 Units</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function logoutAdmin() {
+            localStorage.removeItem("lumiere_token");
+            localStorage.removeItem("lumiere_user");
+            window.location.href = "/";
+        }
+
+        window.onload = verifyAdminAuth;
+    </script>
+</body>
+</html>

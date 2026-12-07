@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LUMIÈRE BEAUTY — Direct Access Links</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: #FAF7F2;
+            color: #222;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
+        .container {
+            background: #FFFFFF;
+            max-width: 650px;
+            width: 100%;
+            border-radius: 12px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.08);
+            padding: 40px 35px;
+            border: 1px solid #EAE3D9;
+        }
+        .brand-header {
+            text-align: center;
+            border-bottom: 1px solid #EAE3D9;
+            padding-bottom: 25px;
+            margin-bottom: 30px;
+        }
+        .brand-title {
+            font-family: Georgia, 'Playfair Display', serif;
+            font-size: 32px;
+            letter-spacing: 4px;
+            color: #111;
+            margin-bottom: 6px;
+        }
+        .brand-sub {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #732a48;
+            font-weight: 600;
+        }
+        .link-card {
+            background: #FAF7F2;
+            border: 1px solid #EAE3D9;
+            border-radius: 8px;
+            padding: 22px;
+            margin-bottom: 20px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .link-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(115, 42, 72, 0.08);
+        }
+        .link-card h3 {
+            font-family: Georgia, serif;
+            font-size: 20px;
+            color: #111;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .badge {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background: #732a48;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: normal;
+        }
+        .link-card p {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        .btn-launch {
+            display: inline-block;
+            background: #732a48;
+            color: #FFFFFF !important;
+            text-decoration: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: background 0.2s;
+        }
+        .btn-launch:hover {
+            background: #561e35;
+        }
+        .btn-secondary {
+            background: #111;
+        }
+        .btn-secondary:hover {
+            background: #333;
+        }
+        .credentials-box {
+            background: #FDFBF8;
+            border-left: 3px solid #732a48;
+            padding: 12px 16px;
+            margin-top: 12px;
+            font-size: 12px;
+            border-radius: 0 6px 6px 0;
+            color: #444;
+        }
+        .credentials-box strong {
+            color: #111;
+        }
+        .note {
+            font-size: 12px;
+            color: #888;
+            text-align: center;
+            margin-top: 25px;
+            line-height: 1.6;
+        }
+        code {
+            background: #EEE;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="brand-header">
+            <h1 class="brand-title">LUMIÈRE</h1>
+            <p class="brand-sub">Atelier Quick Access & Navigation</p>
+        </div>
+
+        <!-- STOREFRONT LINK -->
+        <div class="link-card">
+            <h3>Customer Storefront <span class="badge">Storefront</span></h3>
+            <p>Browse 20 skincare & haircare formulations, test 50mL/10mL volume selector, persistent bag, promo coupons, multi-step checkout, and 7-stage live visual tracking.</p>
+            <a href="http://127.0.0.1:5000/" target="_blank" class="btn-launch">Open Customer Storefront</a>
+            <div class="credentials-box">
+                <strong>Demo Customer Account:</strong><br>
+                Email: <code>customer@lumiere.com</code> | Password: <code>Customer@123</code><br>
+                <em>(Automatically unlocks 10% VIP Member Privilege on all purchases)</em>
+            </div>
+        </div>
+
+        <!-- ADMIN DASHBOARD LINK -->
+        <div class="link-card">
+            <h3>Executive Admin Dashboard <span class="badge" style="background: #111;">Admin Atelier</span></h3>
+            <p>Monitor real-time revenue and sales KPIs, manage products and inventory stock, push 7-stage live order tracking updates, and review return/refund requests.</p>
+            <a href="http://127.0.0.1:5000/admin" target="_blank" class="btn-launch btn-secondary">Open Admin Dashboard</a>
+            <div class="credentials-box">
+                <strong>Administrator Account:</strong><br>
+                Email: <code>admin@lumiere.com</code> | Password: <code>Admin@123</code>
+            </div>
+        </div>
+
+        <!-- PROMO CODES -->
+        <div style="background: #FFF9F3; border: 1px dashed #E5C39E; border-radius: 8px; padding: 15px; margin-top: 15px; font-size: 12px; color: #664A2D;">
+            <strong>✨ Active Test Promo Coupons:</strong>
+            <ul style="margin: 8px 0 0 20px; line-height: 1.6;">
+                <li><code>VIVA20</code> — $20 discount on orders $80+</li>
+                <li><code>WELCOME10</code> — 10% discount on orders $50+</li>
+            </ul>
+        </div>
+
+        <p class="note">
+            💡 <strong>Prerequisite:</strong> The Python server must be running (run <code>run.bat</code> or <code>python app.py</code> in the project directory).<br>
+            Direct URLs: Storefront: <a href="http://127.0.0.1:5000/" style="color: #732a48;">http://127.0.0.1:5000/</a> | Admin: <a href="http://127.0.0.1:5000/admin" style="color: #732a48;">http://127.0.0.1:5000/admin</a>
+        </p>
+    </div>
+</body>
+</html>

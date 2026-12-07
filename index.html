@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LUMIÈRE | Luxury Dermatological Skincare & Haircare</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Poppins:wght@300;400;500;600&family=Great+Vibes&display=swap" rel="stylesheet">
+    <!-- Razorpay Checkout Script for Test Mode -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+
+<!-- NAVIGATION BAR -->
+<nav class="navbar" id="navbar">
+    <div class="logo" onclick="navigate('home')">LUMIÈRE</div>
+
+    <input type="text" placeholder="Search formulations, ingredients, brands..." class="search-bar" id="searchInput" oninput="handleSearch(this.value)">
+
+    <ul class="nav-links" id="navLinks">
+        <li onclick="filterCategory('all')">All</li>
+        <li onclick="filterCategory('skincare')">Skincare</li>
+        <li onclick="filterCategory('haircare')">Haircare</li>
+        <li onclick="navigate('about')">About</li>
+        <li onclick="navigate('contact')">Concierge</li>
+        <li id="userBtn" onclick="toggleUserMenu()">Login</li>
+        <li onclick="toggleCart()">🛒 <span id="cartCount">0</span></li>
+    </ul>
+
+    <!-- USER DROPDOWN MENU -->
+    <div id="userMenu">
+        <p onclick="navigate('profile')">👤 My Profile</p>
+        <p onclick="navigate('orders')">📦 My Orders & Tracking</p>
+        <p onclick="navigate('wishlist')">❤ My Wishlist</p>
+        <div id="adminMenuLink" style="display: none;">
+            <hr style="margin: 8px 0; border: 0; border-top: 1px solid #eee;">
+            <p onclick="openAdmin()" style="color: #732a48; font-weight: 600;">👑 Executive Atelier</p>
+        </div>
+        <hr style="margin: 8px 0; border: 0; border-top: 1px solid #eee;">
+        <p onclick="logoutUser()" style="color: #e74c3c;">Logout</p>
+    </div>
+</nav>
+
+<!-- MAIN APP CONTAINER (SPA) -->
+<div id="appContainer">
+
+    <!-- 1. HOME VIEW -->
+    <div id="homeView">
+        <section class="hero-image">
+            <div class="overlay"></div>
+            <div class="hero-content">
+                <p class="est">EST. 2024</p>
+                <h1>LUMIÈRE</h1>
+                <div class="tagline">
+                    <span>Dermat Inspired Luxury</span>
+                    <span>Modern Beauty Science</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="philosophy">
+            <h2>Our Philosophy</h2>
+            <p>
+                At LUMIÈRE, we believe in science-backed skincare and haircare crafted with
+                precision, purity, and purpose. Our formulations blend modern dermatological
+                research with luxurious sensorial experiences, designed for those who value
+                efficacy as much as elegance.
+            </p>
+        </section>
+
+        <!-- PRODUCT CATALOG SECTION -->
+        <section class="products" id="productsSection">
+            <h2>The Master Collection</h2>
+            
+            <!-- CATEGORY SWITCHER TABS -->
+            <div style="display: flex; justify-content: center; gap: 15px; margin-bottom: 25px;">
+                <button class="size-btn active" id="tabCatAll" onclick="setCategoryTab('all')">All Formulations</button>
+                <button class="size-btn" id="tabCatSkincare" onclick="setCategoryTab('skincare')">Skincare Atelier</button>
+                <button class="size-btn" id="tabCatHaircare" onclick="setCategoryTab('haircare')">Haircare Botanical</button>
+            </div>
+
+            <!-- ENHANCED MULTI-FACETED FILTER BAR -->
+            <div class="filter-bar">
+                <div class="filter-row">
+                    <div class="subcategory-chips" id="subcategoryChipsContainer">
+                        <span class="sub-chip active" onclick="filterSubcategory('')">All Types</span>
+                        <span class="sub-chip" onclick="filterSubcategory('cleanser')">Cleansers</span>
+                        <span class="sub-chip" onclick="filterSubcategory('face-wash')">Face Washes</span>
+                        <span class="sub-chip" onclick="filterSubcategory('toner')">Toners</span>
+                        <span class="sub-chip" onclick="filterSubcategory('serum')">Serums</span>
+                        <span class="sub-chip" onclick="filterSubcategory('moisturizer')">Moisturizers</span>
+                        <span class="sub-chip" onclick="filterSubcategory('sunscreen')">Sunscreens</span>
+                        <span class="sub-chip" onclick="filterSubcategory('face-mask')">Face Masks</span>
+                        <span class="sub-chip" onclick="filterSubcategory('exfoliator')">Exfoliators</span>
+                        <span class="sub-chip" onclick="filterSubcategory('eye-cream')">Eye Creams</span>
+                        <span class="sub-chip" onclick="filterSubcategory('lip-care')">Lip Care</span>
+                        <span class="sub-chip" onclick="filterSubcategory('shampoo')">Shampoos</span>
+                        <span class="sub-chip" onclick="filterSubcategory('conditioner')">Conditioners</span>
+                        <span class="sub-chip" onclick="filterSubcategory('hair-oil')">Hair Oils</span>
+                        <span class="sub-chip" onclick="filterSubcategory('hair-mask')">Hair Masks</span>
+                        <span class="sub-chip" onclick="filterSubcategory('hair-serum')">Hair Serums</span>
+                        <span class="sub-chip" onclick="filterSubcategory('styling')">Styling & Mists</span>
+                    </div>
+
+                    <div class="filter-controls">
+                        <select class="sort-select" id="sortSelect" onchange="applyFilters()">
+                            <option value="featured">Sort: Featured</option>
+                            <option value="popularity">Most Popular</option>
+                            <option value="price-asc">Price: Low to High</option>
+                            <option value="price-desc">Price: High to Low</option>
+                            <option value="rating-desc">Highest Rated</option>
+                            <option value="newest">New Arrivals</option>
+                        </select>
+                        <button class="clear-filters-btn" onclick="clearAllFilters()">Clear Filters</button>
+                    </div>
+                </div>
+            </div>
+
+            <p id="emptyMessage" style="display: none; text-align: center; opacity: 0.6; margin: 40px 0;">No formulations match your selected criteria.</p>
+            <div class="product-grid" id="productGrid"></div>
+        </section>
+
+        <!-- RECENTLY VIEWED PRODUCTS SECTION -->
+        <section id="recentViewedSection" class="recent-viewed-section" style="display: none; padding: 0 60px;">
+            <h3 class="recent-viewed-title">Recently Consulted Formulations</h3>
+            <div class="product-grid" id="recentViewedGrid"></div>
+        </section>
+
+        <!-- BESTSELLERS CURATION -->
+        <section style="background: #FAF7F2; padding: 80px 60px; text-align: center; margin-top: 40px;">
+            <p style="font-size: 11px; text-transform: uppercase; letter-spacing: 3px; color: #732a48; margin-bottom: 10px;">Artisan Masterpieces</p>
+            <h2 style="font-family: 'Playfair Display', serif; font-size: 36px; margin-bottom: 40px;">Bestselling Formulations</h2>
+            <div class="product-grid" id="homeBestsellersGrid" style="max-width: 1200px; margin: 0 auto;"></div>
+        </section>
+
+        <!-- CUSTOMER TESTIMONIALS -->
+        <section style="padding: 100px 60px; text-align: center;">
+            <p style="font-size: 11px; text-transform: uppercase; letter-spacing: 3px; color: #732a48; margin-bottom: 10px;">Patron Praise</p>
+            <h2 style="font-family: 'Playfair Display', serif; font-size: 36px; margin-bottom: 50px;">The LUMIÈRE Experience</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; max-width: 1200px; margin: 0 auto; text-align: left;">
+                <div class="review-card">
+                    <p style="color: #732a48; letter-spacing: 2px; margin-bottom: 10px;">★★★★★</p>
+                    <p style="font-size: 14px; line-height: 1.7; color: #444; font-style: italic; margin-bottom: 15px;">"The GlowVeil Vitamin C is unrivaled. Within two weeks my hyperpigmentation faded dramatically. Truly dermatological science at its peak."</p>
+                    <strong>Dr. Aris Thorne</strong>
+                    <p style="font-size: 11px; color: #888;">Clinical Dermatologist & Verified Buyer</p>
+                </div>
+                <div class="review-card">
+                    <p style="color: #732a48; letter-spacing: 2px; margin-bottom: 10px;">★★★★★</p>
+                    <p style="font-size: 14px; line-height: 1.7; color: #444; font-style: italic; margin-bottom: 15px;">"The Vellmora Repair Masque saved my bleached strands from complete breakage. The luxury texture and subtle botanical aroma make it an atelier ritual."</p>
+                    <strong>Valerie M.</strong>
+                    <p style="font-size: 11px; color: #888;">Hairstylist & Verified Buyer</p>
+                </div>
+                <div class="review-card">
+                    <p style="color: #732a48; letter-spacing: 2px; margin-bottom: 10px;">★★★★★</p>
+                    <p style="font-size: 14px; line-height: 1.7; color: #444; font-style: italic; margin-bottom: 15px;">"DewBalance Cleanser leaves my skin barrier completely calm and soothed. The order tracking timeline kept me informed every step."</p>
+                    <strong>Samantha R.</strong>
+                    <p style="font-size: 11px; color: #888;">VIP Member | London</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- NEWSLETTER SECTION -->
+        <section style="background: #111; color: white; padding: 80px 20px; text-align: center;">
+            <p style="font-size: 11px; text-transform: uppercase; letter-spacing: 3px; color: #c5a059; margin-bottom: 10px;">Privilege & Previews</p>
+            <h2 style="font-family: 'Playfair Display', serif; font-size: 36px; margin-bottom: 15px;">Join the LUMIÈRE Society</h2>
+            <p style="max-width: 500px; margin: 0 auto 30px auto; font-size: 14px; color: #aaa; line-height: 1.6;">Receive invitations to private formulation drops, dermatological whitepapers, and 10% privilege on your first curation.</p>
+            <div style="display: flex; justify-content: center; max-width: 450px; margin: 0 auto; gap: 10px;">
+                <input type="email" id="newsletterInput" placeholder="Enter your email address" style="flex: 1; padding: 14px 20px; border-radius: 6px; border: 1px solid #333; background: #222; color: white; outline: none; font-size: 13px;">
+                <button class="btn-luxury" style="padding: 14px 25px; white-space: nowrap;" onclick="subscribeNewsletter()">Join</button>
+            </div>
+        </section>
+    </div>
+
+    <!-- 2. WISHLIST VIEW -->
+    <div id="wishlistView" class="private-view" style="display: none;">
+        <h2 style="text-align: center; font-size: 36px; margin-bottom: 15px;">Your Wishlist</h2>
+        <p id="emptyWishlistMsg" style="text-align: center; color: #777; margin-bottom: 40px;">You haven't saved any formulations to your wishlist yet.</p>
+        <div class="product-grid" id="wishlistGrid" style="max-width: 1200px; margin: 0 auto;"></div>
+    </div>
+
+    <!-- 3. ORDERS VIEW -->
+    <div id="ordersView" class="private-view" style="display: none;">
+        <h2 style="text-align: center; font-size: 36px; margin-bottom: 10px;">Order History & Tracking</h2>
+        <p style="text-align: center; color: #666; margin-bottom: 40px; font-size: 14px;">Monitor real-time fulfillment timelines, review past curations, or request returns.</p>
+        
+        <div id="ordersContainer" style="max-width: 850px; margin: 0 auto 60px auto;">
+            <p id="emptyOrdersMsg" style="text-align: center; color: #777;">You have no past orders.</p>
+        </div>
+
+        <div class="receipt-divider" style="max-width: 850px; margin: 0 auto;"></div>
+        
+        <h2 style="text-align: center; font-size: 28px; margin: 50px 0 30px 0;">Curated For You (Bestsellers)</h2>
+        <div class="product-grid" id="bestsellersGrid" style="max-width: 1200px; margin: 0 auto;"></div>
+    </div>
+
+    <!-- 4. PROFILE & ADDRESSES VIEW -->
+    <div id="profileView" class="private-view" style="display: none;">
+        <h2 style="text-align: center; font-size: 36px; margin-bottom: 40px;">VIP Member Profile</h2>
+        <div class="profile-grid">
+            <!-- PERSONAL & BEAUTY PROFILE -->
+            <div class="profile-card">
+                <h3>Beauty Profile</h3>
+                <div class="form-row">
+                    <label>Full Name</label>
+                    <input type="text" id="profName">
+                </div>
+                <div class="form-row">
+                    <label>Email Address</label>
+                    <input type="email" id="profEmail" disabled style="background: #f0f0f0; cursor: not-allowed !important;">
+                </div>
+                <div class="form-row">
+                    <label>Phone Number</label>
+                    <input type="text" id="profPhone">
+                </div>
+                <div class="form-row">
+                    <label>Skin Type</label>
+                    <select id="profSkinType">
+                        <option>Dry & Dehydrated</option>
+                        <option>Oily & Acne-Prone</option>
+                        <option>Combination</option>
+                        <option>Sensitive & Reactive</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <label>Hair Goals</label>
+                    <select id="profHairGoals">
+                        <option>Volume & Thickness</option>
+                        <option>Damage Repair & Hydration</option>
+                        <option>Shine & Frizz Control</option>
+                        <option>Scalp Health & Growth</option>
+                    </select>
+                </div>
+                <button class="btn-luxury" style="width: 100%; margin-top: 10px;" onclick="saveProfileChanges()">Update Profile</button>
+            </div>
+
+            <!-- SAVED ADDRESSES & SECURITY -->
+            <div class="profile-card">
+                <h3>Saved Delivery Addresses</h3>
+                <div id="savedAddressesList">
+                    <p style="font-size: 13px; color: #888;">Loading saved addresses...</p>
+                </div>
+                <button class="btn-outline" style="width: 100%; margin-top: 15px;" onclick="openNewAddressModal()">+ Add New Address</button>
+
+                <h3 style="margin-top: 40px;">Security & Password</h3>
+                <div class="form-row">
+                    <label>Current Password</label>
+                    <input type="password" id="profOldPass" placeholder="••••••••">
+                </div>
+                <div class="form-row">
+                    <label>New Password</label>
+                    <input type="password" id="profNewPass" placeholder="••••••••">
+                </div>
+                <button class="btn-dark" style="width: 100%; margin-top: 10px;" onclick="changeUserPassword()">Change Password</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. ABOUT US VIEW -->
+    <div id="aboutView" class="private-view" style="display: none;">
+        <div style="max-width: 800px; margin: 0 auto; text-align: center;">
+            <p style="font-size: 11px; text-transform: uppercase; letter-spacing: 3px; color: #732a48; margin-bottom: 10px;">Our Atelier Heritage</p>
+            <h2 style="font-size: 42px; margin-bottom: 30px;">The LUMIÈRE Story</h2>
+            <p style="font-size: 16px; line-height: 1.9; color: #555; margin-bottom: 30px;">
+                Founded in 2024, LUMIÈRE was established with a singular vision: to liberate luxury beauty from superficial opulence by anchoring every formulation in peer-reviewed dermatological science.
+            </p>
+            <p style="font-size: 15px; line-height: 1.8; color: #666; margin-bottom: 40px;">
+                Every serum, essence, and elixir is meticulously compounded in our botanical laboratories, ensuring active concentrations of Centella Asiatica, encapsulated retinoids, stabilized Vitamin C, and biocompatible peptides. We reject synthetic fillers, parabens, and microplastics in favor of clinically proven, barrier-restoring integrity.
+            </p>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 50px; text-align: center;">
+                <div style="background: white; padding: 25px; border-radius: 8px;">
+                    <h3 style="font-size: 32px; font-family: 'Playfair Display', serif; color: #732a48;">100%</h3>
+                    <p style="font-size: 12px; color: #777; text-transform: uppercase; letter-spacing: 1px;">Cruelty Free</p>
+                </div>
+                <div style="background: white; padding: 25px; border-radius: 8px;">
+                    <h3 style="font-size: 32px; font-family: 'Playfair Display', serif; color: #732a48;">1%</h3>
+                    <p style="font-size: 12px; color: #777; text-transform: uppercase; letter-spacing: 1px;">Dermatological Research</p>
+                </div>
+                <div style="background: white; padding: 25px; border-radius: 8px;">
+                    <h3 style="font-size: 32px; font-family: 'Playfair Display', serif; color: #732a48;">20</h3>
+                    <p style="font-size: 12px; color: #777; text-transform: uppercase; letter-spacing: 1px;">Master Formulations</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. CONTACT US / CONCIERGE VIEW -->
+    <div id="contactView" class="private-view" style="display: none;">
+        <div style="max-width: 650px; margin: 0 auto; text-align: center;">
+            <p style="font-size: 11px; text-transform: uppercase; letter-spacing: 3px; color: #732a48; margin-bottom: 10px;">Direct Communication</p>
+            <h2 style="font-size: 36px; margin-bottom: 15px;">LUMIÈRE Concierge Desk</h2>
+            <p style="font-size: 14px; color: #666; margin-bottom: 40px;">Our beauty advisors and formulation specialists are at your disposal.</p>
+            
+            <div style="background: white; padding: 40px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.04); text-align: left;">
+                <div class="form-row">
+                    <label>Full Name</label>
+                    <input type="text" id="contactName" placeholder="Your name">
+                </div>
+                <div class="form-row">
+                    <label>Email Address</label>
+                    <input type="email" id="contactEmail" placeholder="Your email address">
+                </div>
+                <div class="form-row">
+                    <label>Inquiry Subject</label>
+                    <input type="text" id="contactSubject" placeholder="Product Guidance, Order Support, or Wholesale">
+                </div>
+                <div class="form-row">
+                    <label>Message</label>
+                    <textarea id="contactMessage" rows="4" placeholder="How may our concierge assist you today?"></textarea>
+                </div>
+                <button class="btn-luxury" style="width: 100%; padding: 14px;" onclick="submitContactForm()">Send to Concierge</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7. POLICIES & FAQ VIEW -->
+    <div id="policiesView" class="private-view" style="display: none;">
+        <div style="max-width: 850px; margin: 0 auto; text-align: left;">
+            <h2 style="text-align: center; font-size: 36px; margin-bottom: 30px;">Atelier Policies & Frequently Asked Questions</h2>
+            
+            <div class="faq-container">
+                <div class="faq-item open">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <span>Shipping & Delivery Timelines</span>
+                        <span>▼</span>
+                    </div>
+                    <div class="faq-answer">
+                        We offer Standard Delivery (Free on all domestic orders, delivered within 3-5 business days) and VIP Express Courier (+$15.00, prioritized dispatch delivered within 24-48 hours). Each shipment is sealed in tamper-evident luxury thermal insulation.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <span>Returns, Replacements & Refund Policy</span>
+                        <span>▼</span>
+                    </div>
+                    <div class="faq-answer">
+                        If a formulation arrives damaged or does not align with your skin profile, you may request a return within 14 days of delivery directly through your Order History dashboard. Once reviewed by our concierge desk, refunds are automatically credited to your original payment method.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <span>Dermatological Safety & Patch Testing</span>
+                        <span>▼</span>
+                    </div>
+                    <div class="faq-answer">
+                        All LUMIÈRE skincare products are non-comedogenic and hypoallergenic. When integrating active retinoids or Vitamin C into your regimen, we recommend a 24-hour patch test behind the ear prior to facial application.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <span>Payment Methods & Security</span>
+                        <span>▼</span>
+                    </div>
+                    <div class="faq-answer">
+                        We support UPI (GPay, PhonePe, Paytm), Credit/Debit Cards, Netbanking, Cash on Delivery (COD), and Razorpay test mode. All transactions are cryptographically verified using HMAC-SHA256 signatures; no raw CVV or card data is ever retained on our servers.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+    <div class="footer-content">
+        <div class="footer-brand">LUMIÈRE</div>
+        <p>Elevating beauty through science and luxury.</p>
+        <p style="font-size: 12px; color: #777; margin-top: 15px;">© 2024–2026 LUMIÈRE Beauty Atelier. All rights reserved.</p>
+    </div>
+    <div style="display: flex; gap: 60px; flex-wrap: wrap;">
+        <div>
+            <h4 style="margin-bottom: 12px; font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">Boutique</h4>
+            <p style="font-size: 13px; color: #aaa; cursor: pointer; margin-bottom: 6px;" onclick="filterCategory('skincare')">Skincare</p>
+            <p style="font-size: 13px; color: #aaa; cursor: pointer; margin-bottom: 6px;" onclick="filterCategory('haircare')">Haircare</p>
+            <p style="font-size: 13px; color: #aaa; cursor: pointer; margin-bottom: 6px;" onclick="navigate('wishlist')">Saved Formulations</p>
+        </div>
+        <div>
+            <h4 style="margin-bottom: 12px; font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">Client Care</h4>
+            <p style="font-size: 13px; color: #aaa; cursor: pointer; margin-bottom: 6px;" onclick="navigate('orders')">Track Your Order</p>
+            <p style="font-size: 13px; color: #aaa; cursor: pointer; margin-bottom: 6px;" onclick="navigate('policies')">Shipping & Returns</p>
+            <p style="font-size: 13px; color: #aaa; cursor: pointer; margin-bottom: 6px;" onclick="navigate('contact')">Concierge Support</p>
+        </div>
+        <div class="footer-support">
+            <h4>Concierge Desk</h4>
+            <p>Email: support@lumiere.com</p>
+            <p>Phone: +91 (800) 456-7890</p>
+            <p>Mon - Sat, 9AM - 8PM IST</p>
+        </div>
+    </div>
+</footer>
+
+<!-- PRODUCT DETAIL MODAL (UPGRADED WITH ALL MASTER SPECIFICATIONS) -->
+<div id="productDetailModal" class="detail-modal-overlay">
+    <div class="detail-modal-content">
+        <span class="close-btn" onclick="closeProductModal()" style="position: absolute; right: 20px; top: 20px; z-index: 10;">&times;</span>
+        
+        <div class="detail-split">
+            <div class="detail-left">
+                <p id="detailBrand" class="brand-tag">LUMIÈRE</p>
+                <h1 id="detailTitle" style="font-family: 'Playfair Display', serif; font-size: 38px; margin-bottom: 6px;">Product Name</h1>
+                <p id="detailProductType" style="font-size: 13px; color: #732a48; font-style: italic; margin-bottom: 15px;">Dermatological Formulation</p>
+                
+                <p id="detailRatingLine" style="font-size: 12px; letter-spacing: 2px; color: #732a48; margin-bottom: 20px;">★★★★★ 4.9 (128 REVIEWS)</p>
+                
+                <h4 style="font-family: 'Playfair Display', serif; font-style: italic; border-bottom: 1px solid #000; display: inline-block; padding-bottom: 5px; margin-bottom: 15px;">Size: <span id="detailSize">50 mL</span></h4>
+                
+                <p id="detailDesc" style="font-size: 14px; line-height: 1.8; color: #444; margin-bottom: 20px;">
+                    Detailed luxurious description goes here.
+                </p>
+
+                <!-- SUITABILITY PILL -->
+                <div style="margin-bottom: 20px;">
+                    <span style="font-size: 11px; text-transform: uppercase; color: #888; letter-spacing: 1px;">Suitability: </span>
+                    <span id="detailSuitability" style="font-size: 12px; font-weight: 500; color: #333; background: #eee; padding: 3px 10px; border-radius: 12px;">All Skin Types</span>
+                </div>
+
+                <!-- KEY BENEFITS -->
+                <div style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 25px; border-left: 3px solid #732a48;">
+                    <h5 style="font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #732a48; margin-bottom: 5px;">Key Clinical Benefits</h5>
+                    <p id="detailBenefits" style="font-size: 13px; color: #444; line-height: 1.6;">Restores skin barrier • Calms irritation</p>
+                </div>
+
+                <!-- SIZE SELECTORS -->
+                <div style="display: flex; gap: 10px; margin-bottom: 25px;">
+                    <button class="size-btn active" id="sizeBtn50" onclick="selectSize(this, 50)">Standard (Full Size)</button>
+                    <button class="size-btn" id="sizeBtn10" onclick="selectSize(this, 10)">Travel Discovery</button>
+                </div>
+
+                <!-- PRICE DISPLAY & QUANTITY SELECTOR -->
+                <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px; flex-wrap: wrap;">
+                    <div style="display: flex; align-items: baseline; gap: 8px;">
+                        <span id="detailPrice" style="font-size: 24px; font-weight: 600; color: #111;">$0.00</span>
+                        <span id="detailOriginalPrice" style="font-size: 16px; color: #999; text-decoration: line-through;">$0.00</span>
+                        <span id="detailDiscountBadge" class="discount-badge">-15%</span>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 8px; background: white; padding: 6px 12px; border-radius: 6px; border: 1px solid #ddd;">
+                        <span style="font-size: 12px; color: #666;">Qty:</span>
+                        <button class="qty-btn" onclick="adjustDetailQty(-1)">-</button>
+                        <span id="detailQtyCount" style="font-size: 13px; font-weight: 600; width: 16px; text-align: center;">1</span>
+                        <button class="qty-btn" onclick="adjustDetailQty(1)">+</button>
+                    </div>
+
+                    <button class="add-to-cart-large" style="flex: 1; min-width: 200px;" onclick="addCurrentToCart()">ADD TO CART</button>
+                    <button class="btn-outline" style="padding: 16px 18px; font-size: 16px;" onclick="toggleCurrentWishlist()" title="Add to Wishlist">❤</button>
+                </div>
+                
+                <p id="detailStockStatus" style="font-size: 12px; color: #27ae60; font-weight: 500;">● In Stock & Ready to Dispatch</p>
+                <p style="font-size: 10px; color: #777; margin-top: 15px;">
+                    ⟡ 1% of LUMIÈRE sales support dermatological research globally.
+                </p>
+            </div>
+            
+            <div class="detail-right">
+                <img id="detailImage" src="" alt="Product" onerror="this.onerror=null; this.src='images/lumiere-placeholder.svg'">
+            </div>
+        </div>
+
+        <div class="detail-info-section">
+            <div class="info-block">
+                <h3 style="font-family: 'Playfair Display', serif; font-size: 26px; margin-bottom: 15px;">What's in it?</h3>
+                <p id="detailIngredients" style="font-size: 13px; line-height: 1.7; color: #555;">Water/Aqua/Eau, Glycerin, Niacinamide...</p>
+            </div>
+            <div class="info-block">
+                <h3 style="font-family: 'Playfair Display', serif; font-size: 26px; margin-bottom: 15px;">How to use</h3>
+                <p id="detailUsage" style="font-size: 13px; line-height: 1.7; color: #555;">Gently massage into skin morning and night.</p>
+            </div>
+        </div>
+
+        <!-- REVIEWS LIST -->
+        <div style="margin-top: 60px; padding-top: 40px; border-top: 1px solid #eaeaea;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                <h3 style="font-family: 'Playfair Display', serif; font-size: 30px; margin: 0;">Verified Reviews</h3>
+                <button class="btn-luxury" onclick="openReviewModalForCurrent()">Write a Review</button>
+            </div>
+            
+            <div id="productReviewsContainer"></div>
+        </div>
+
+        <!-- RELATED PRODUCTS -->
+        <div style="margin-top: 60px; padding-top: 40px; border-top: 1px solid #eaeaea;">
+            <h3 style="font-family: 'Playfair Display', serif; font-size: 28px; margin-bottom: 30px; text-align: center;">Recommended Formulations</h3>
+            <div class="product-grid" id="relatedProductsGrid"></div>
+        </div>
+
+        <div class="modal-black-strip">
+            <div class="footer-brand" style="margin-bottom: 0;">LUMIÈRE</div>
+            <div style="text-align: right;">
+                <h4 style="font-family: 'Playfair Display', serif; font-size: 16px; margin-bottom: 10px;">Concierge & Support</h4>
+                <p style="font-size: 12px; color: #aaa; margin-bottom: 5px;">Email: support@lumiere.com</p>
+                <p style="font-size: 12px; color: #aaa;">Phone: +91 (800) 456-7890</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- LOGIN / REGISTRATION MODAL -->
+<div id="loginModal" class="login-modal">
+    <div class="login-box">
+        <span class="close-btn" onclick="closeLogin()">&times;</span>
+        
+        <div style="display: flex; justify-content: center; align-items: center; gap: 20px; margin-bottom: 20px; border-bottom: 1px solid #ddd;">
+            <h2 id="tabLogin" onclick="switchAuthTab('login')" style="padding-bottom: 5px; border-bottom: 2px solid black; font-size: 18px; white-space: nowrap;">Login</h2>
+            <h2 id="tabRegister" onclick="switchAuthTab('register')" style="padding-bottom: 5px; color: #888; font-size: 18px; white-space: nowrap;">Become a Member</h2>
+        </div>
+        
+        <div id="loginForm">
+            <input type="email" id="loginEmail" placeholder="Email Address">
+            <input type="password" id="loginPassword" placeholder="Password">
+            <button class="login-btn" onclick="loginUser()">Log In</button>
+            <p style="margin-top: 12px; font-size: 12px; color: #732a48; cursor: pointer;" onclick="openForgotPasswordModal()">Forgot Password?</p>
+            <p style="font-size: 11px; color: #777; margin-top: 15px; text-align: center;">Demo Admin: admin@lumiere.com / Admin@123<br>Demo Customer: customer@lumiere.com / Customer@123</p>
+        </div>
+
+        <div id="registerForm" style="display: none;">
+            <input type="text" id="regName" placeholder="Full Name">
+            <input type="email" id="regEmail" placeholder="Email Address">
+            <input type="password" id="regPassword" placeholder="Create Password (min. 6 characters)">
+            <input type="text" id="regPhone" placeholder="Phone Number (e.g. +91 9876543210)">
+            <button class="login-btn" onclick="registerUser()">Create Your Profile</button>
+        </div>
+    </div>
+</div>
+
+<!-- FORGOT PASSWORD MODAL -->
+<div id="forgotPasswordModal" class="login-modal">
+    <div class="login-box" style="text-align: left; width: 420px;">
+        <span class="close-btn" onclick="closeForgotPasswordModal()">&times;</span>
+        <h2 style="font-family: 'Playfair Display', serif; font-size: 22px; margin-bottom: 15px; text-align: center;">Password Recovery</h2>
+        <div id="forgotStep1">
+            <p style="font-size: 13px; color: #666; margin-bottom: 15px;">Enter your registered email address to receive an authorization reset token.</p>
+            <input type="email" id="forgotEmail" placeholder="Email Address">
+            <button class="login-btn" onclick="requestPasswordReset()">Generate Reset Code</button>
+        </div>
+        <div id="forgotStep2" style="display: none;">
+            <p style="font-size: 13px; color: #666; margin-bottom: 12px;">Enter the verification code and your new password.</p>
+            <input type="text" id="resetTokenInput" placeholder="Verification Code">
+            <input type="password" id="resetNewPassInput" placeholder="New Password (min. 6 chars)">
+            <button class="login-btn" onclick="submitPasswordReset()">Confirm New Password</button>
+        </div>
+    </div>
+</div>
+
+<!-- LEAVE A REVIEW MODAL -->
+<div id="reviewModal" class="login-modal">
+    <div class="login-box" style="text-align: center; width: 450px;">
+        <span class="close-btn" onclick="closeReviewModal()">&times;</span>
+        <h2 style="margin-bottom: 10px; font-family: 'Playfair Display', serif;">Leave a Review</h2>
+        <p style="font-size: 13px; color: #777; margin-bottom: 20px;">Share your experience with <strong id="reviewProductName"></strong></p>
+        
+        <div class="star-rating" id="starRatingContainer">
+            <span class="star" onclick="setRating(1)">★</span>
+            <span class="star" onclick="setRating(2)">★</span>
+            <span class="star" onclick="setRating(3)">★</span>
+            <span class="star" onclick="setRating(4)">★</span>
+            <span class="star" onclick="setRating(5)">★</span>
+        </div>
+        <input type="hidden" id="currentRating" value="5">
+
+        <textarea id="reviewText" placeholder="Describe the sensorial texture, efficacy, and results..." style="width: 100%; height: 110px; padding: 12px; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 6px; outline: none; font-family: 'Poppins', sans-serif; resize: none;"></textarea>
+        
+        <button class="login-btn" onclick="submitReview()">Publish Review</button>
+    </div>
+</div>
+
+<!-- REVIEW SUCCESS MODAL -->
+<div id="reviewSuccessModal" class="cinematic-overlay">
+    <div class="receipt-container" style="width: 400px;">
+        <div class="checkmark-circle" style="background: #732a48;">
+            <div class="checkmark"></div>
+        </div>
+        <h2 style="font-family: 'Playfair Display', serif; font-size: 28px; margin-bottom: 15px;">Review Published!</h2>
+        <p class="receipt-text" style="font-size: 14px; margin-bottom: 25px;">Thank you for your feedback. Your insights help us perfect the LUMIÈRE experience.</p>
+        <button class="back-to-store-btn" style="background: #732a48;" onclick="closeReviewSuccessModal()">Continue</button>
+    </div>
+</div>
+
+<!-- CART SIDEBAR -->
+<div id="cartSidebar" class="cart-sidebar">
+    <div class="cart-header">
+        <h2>Your Bag</h2>
+        <span class="close-btn" onclick="toggleCart()">&times;</span>
+    </div>
+    <div id="cartItems" class="cart-items">
+        <p class="empty-cart-msg">Your cart is empty.</p>
+    </div>
+    
+    <div class="cart-footer">
+        <p id="discountMsg" class="discount-msg">Become a Member to unlock a 10% discount!</p>
+        
+        <div class="promo-container">
+            <input type="text" id="promoInput" placeholder="Promo Code (Try VIVA20 or WELCOME10)">
+            <button onclick="applyPromo()">Apply</button>
+        </div>
+        <p id="promoSuccessMsg" class="discount-msg success" style="display:none;"></p>
+
+        <div class="price-bifurcation">
+            <div class="price-row">
+                <span>Subtotal</span>
+                <span id="cartSubtotalText">$0.00</span>
+            </div>
+            <div class="price-row text-green" id="discountRow" style="display: none;">
+                <span id="discountLabel">Discounts</span>
+                <span id="cartDiscountText">-$0.00</span>
+            </div>
+            <div class="price-row">
+                <span>Estimated Shipping</span>
+                <span id="cartShippingText">Calculated at checkout</span>
+            </div>
+            <hr style="margin: 10px 0; border: 0; border-top: 1px solid #ddd;">
+            <div class="price-row" style="font-size: 18px; font-weight: 600;">
+                <span>Total</span>
+                <span id="cartTotal">$0.00</span>
+            </div>
+        </div>
+
+        <button class="checkout-btn" style="margin-top: 15px;" onclick="processCheckout()">Proceed to Checkout</button>
+    </div>
+</div>
+<div id="cartOverlay" class="cart-overlay" onclick="toggleCart()"></div>
+
+<!-- MULTI-STEP CHECKOUT MODAL -->
+<div id="checkoutModal" class="login-modal">
+    <div class="login-box" style="text-align: left; width: 500px; max-height: 90vh; overflow-y: auto;">
+        <span class="close-btn" onclick="closeCheckoutModal()">&times;</span>
+        <h2 style="margin-bottom: 20px; text-align: center; font-family: 'Playfair Display', serif;">Complete Your Order</h2>
+        
+        <h4 style="margin-bottom: 10px; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid #ddd; padding-bottom: 5px; color: #732a48;">1. Delivery Destination</h4>
+        
+        <div id="checkoutSavedAddressSelect" style="margin-bottom: 12px; display: none;">
+            <label style="font-size: 11px; color: #777; text-transform: uppercase;">Select Saved Address</label>
+            <select id="checkoutAddressPicker" onchange="populateCheckoutAddress(this.value)" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px; font-size: 12px; margin-top: 4px;"></select>
+        </div>
+
+        <input type="text" id="fullName" placeholder="Full Name (Alphabets only)">
+        <input type="text" id="phone" placeholder="Phone Number (e.g. +91 9876543210)">
+        <input type="text" id="address" placeholder="Street Address / Apartment">
+        <div style="display: flex; gap: 10px;">
+            <input type="text" id="city" placeholder="City">
+            <input type="text" id="zipCode" placeholder="Postal Code (PIN)">
+        </div>
+        
+        <h4 style="margin-top: 20px; margin-bottom: 10px; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid #ddd; padding-bottom: 5px; color: #732a48;">2. Shipping Speed</h4>
+        <div class="shipping-options">
+            <label class="radio-label">
+                <input type="radio" name="shipping" value="0" checked onchange="updateCheckoutTotal()"> 
+                Standard Delivery (Free, 3-5 Business Days)
+            </label>
+            <label class="radio-label" style="margin-top: 8px;">
+                <input type="radio" name="shipping" value="15" onchange="updateCheckoutTotal()"> 
+                VIP Express Courier (+$15.00, Thermal Packaged, 24-48 Hours)
+            </label>
+        </div>
+
+        <h4 style="margin-top: 20px; margin-bottom: 10px; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid #ddd; padding-bottom: 5px; color: #732a48;">3. Payment Method</h4>
+        <div class="payment-methods" style="display: flex; gap: 8px; margin-bottom: 15px;">
+            <div class="pay-box active" onclick="selectPayment(this, 'Razorpay')">⚡ Razorpay</div>
+            <div class="pay-box" onclick="selectPayment(this, 'Credit Card')">💳 Card</div>
+            <div class="pay-box" onclick="selectPayment(this, 'UPI')">📱 UPI</div>
+            <div class="pay-box" onclick="selectPayment(this, 'COD')">📦 COD</div>
+        </div>
+
+        <div id="paymentDetails" style="margin-top: 15px;">
+            <!-- Razorpay Notice -->
+            <div id="razorpayForm" style="text-align: center; padding: 15px; background: #FAF7F2; border: 1px solid #e0d8cf; border-radius: 6px;">
+                <p style="font-size: 12px; font-weight: 600; color: #333; margin-bottom: 4px;">⚡ Razorpay Payment Gateway (Test Mode)</p>
+                <p style="font-size: 11px; color: #666;">Supports UPI, NetBanking, All Major Cards & Wallets with automated verification.</p>
+            </div>
+            <!-- Credit Card Form -->
+            <div id="cardForm" style="display: none; flex-direction: column; gap: 10px;">
+                <input type="text" id="cardNum" placeholder="Card Number (e.g. 4111 2222 3333 4444)" maxlength="19">
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" id="cardExp" placeholder="MM/YY" maxlength="5">
+                    <input type="password" id="cardCvv" placeholder="CVV" maxlength="3">
+                </div>
+            </div>
+            <!-- UPI Form -->
+            <div id="upiForm" style="display: none; text-align: center; flex-direction: column; align-items: center;">
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=upi://pay?pa=lumiere@ybl&pn=Lumiere%20Beauty" alt="Scan to Pay" style="border-radius: 8px; margin-bottom: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+                <p style="font-size: 12px; color: #555;">Scan with GPay, PhonePe, or Paytm</p>
+                <input type="text" id="upiId" placeholder="Enter UPI ID (e.g. username@okhdfcbank)" style="margin-top:10px;">
+            </div>
+            <!-- COD Form -->
+            <div id="codForm" style="display: none; text-align: center; padding: 12px; background: #eee; border-radius: 6px;">
+                <p style="font-size: 13px; color: #333;">📦 Cash on Delivery: Please keep exact change ready upon receipt.</p>
+            </div>
+        </div>
+
+        <div class="final-total-display">
+            <div style="display: flex; justify-content: space-between; font-size: 13px; color: #555; margin-bottom: 5px;">
+                <span>Cart Subtotal</span>
+                <span id="checkoutSubTotal">$0.00</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 13px; color: #27ae60; margin-bottom: 5px;" id="checkoutDiscountRow">
+                <span>Discounts Applied</span>
+                <span id="checkoutDiscount">-$0.00</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 13px; color: #555; margin-bottom: 10px; border-bottom: 1px solid #ccc; padding-bottom: 10px;">
+                <span>Shipping</span>
+                <span id="checkoutShipping">$0.00</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 18px; font-weight: 600;">
+                <span>Final Payable Amount</span>
+                <span id="finalCheckoutTotal">$0.00</span>
+            </div>
+        </div>
+        
+        <button class="login-btn" style="margin-top: 15px;" onclick="placeOrder()">Confirm & Place Order</button>
+    </div>
+</div>
+
+<!-- WELCOME ONBOARDING MODAL -->
+<div id="welcomeModal" class="cinematic-overlay">
+    <div class="receipt-container" style="width: 500px;">
+        <div class="checkmark-circle" style="background: #732a48;">
+            <div class="checkmark"></div>
+        </div>
+        <h2 style="font-family: 'Playfair Display', serif; font-size: 32px; margin-bottom: 5px;">Welcome to LUMIÈRE</h2>
+        
+        <div class="receipt-divider"></div>
+        
+        <p class="receipt-text" style="font-size: 18px;">Your journey begins here, <span id="welcomeName" class="handwritten-name"></span>.</p>
+        <p class="receipt-text" style="margin-bottom: 25px;">Explore the Signature Collection.</p>
+        
+        <div style="text-align: left; background: #FAF7F2; padding: 20px; border-radius: 8px; margin-bottom: 25px; border: 1px solid #eaeaea;">
+            <p style="font-size: 13px; font-weight: 600; margin-bottom: 15px; color: #333;">Personalize Your Experience</p>
+            
+            <label style="font-size: 11px; color: #777; text-transform: uppercase; letter-spacing: 1px;">Skin Type</label>
+            <select id="welcomeSkinType" style="width: 100%; padding: 12px; margin: 8px 0 15px 0; border: 1px solid #ddd; border-radius: 6px; font-size: 13px; outline: none; background: white;">
+                <option value="">Select your skin type...</option>
+                <option>Dry & Dehydrated</option>
+                <option>Oily & Acne-Prone</option>
+                <option>Combination</option>
+                <option>Sensitive & Reactive</option>
+            </select>
+
+            <label style="font-size: 11px; color: #777; text-transform: uppercase; letter-spacing: 1px;">Hair Goals</label>
+            <select id="welcomeHairGoals" style="width: 100%; padding: 12px; margin: 8px 0 5px 0; border: 1px solid #ddd; border-radius: 6px; font-size: 13px; outline: none; background: white;">
+                <option value="">Select your primary goal...</option>
+                <option>Volume & Thickness</option>
+                <option>Damage Repair & Hydration</option>
+                <option>Shine & Frizz Control</option>
+                <option>Scalp Health & Growth</option>
+            </select>
+        </div>
+        
+        <button class="back-to-store-btn" style="background: #732a48;" onclick="closeWelcomeModal()">Begin Exploring</button>
+    </div>
+</div>
+
+<!-- CINEMATIC CONFIRMATION WITH 7-STAGE PROGRESSION -->
+<div id="cinematicConfirmation" class="cinematic-overlay">
+    <div class="receipt-container" style="width: 520px;">
+        <div class="checkmark-circle">
+            <div class="checkmark"></div>
+        </div>
+        <h2 style="font-family: 'Playfair Display', serif; font-size: 32px; margin-bottom: 5px;">Order Confirmed</h2>
+        <p class="order-number">Order #<span id="randomOrderNum"></span></p>
+        
+        <div class="receipt-divider"></div>
+        
+        <p class="receipt-text" style="font-size: 18px;">Thank you, <span id="receiptName" class="handwritten-name"></span>.</p>
+        <p class="receipt-text" id="trackingStatusText">Our artisans are preparing your selection.</p>
+        
+        <div class="tracking-timeline">
+            <div class="timeline-step active">
+                <div class="dot"></div>
+                <p>Placed</p>
+            </div>
+            <div class="timeline-line"></div>
+            <div class="timeline-step active">
+                <div class="dot"></div>
+                <p>Confirmed</p>
+            </div>
+            <div class="timeline-line"></div>
+            <div class="timeline-step">
+                <div class="dot"></div>
+                <p>Packed</p>
+            </div>
+            <div class="timeline-line"></div>
+            <div class="timeline-step">
+                <div class="dot"></div>
+                <p>Shipped</p>
+            </div>
+        </div>
+        
+        <div class="receipt-divider"></div>
+        
+        <p class="receipt-total">Amount Paid: <span id="receiptTotal"></span></p>
+        
+        <button class="back-to-store-btn" onclick="closeCinematic()">View My Orders & Track</button>
+        
+        <div style="margin-top: 20px;">
+            <a href="#" class="concierge-link" onclick="navigate('contact')">Concierge Support</a>
+        </div>
+    </div>
+</div>
+
+<!-- REAL-TIME ORDER TRACKING MODAL (7 STAGES) -->
+<div id="trackingDetailModal" class="login-modal">
+    <div class="login-box" style="text-align: left; width: 560px; max-height: 85vh; overflow-y: auto;">
+        <span class="close-btn" onclick="closeTrackingModal()">&times;</span>
+        <h2 style="font-family: 'Playfair Display', serif; font-size: 24px; margin-bottom: 5px;">Live Order Logistics</h2>
+        <p style="font-size: 12px; color: #888; margin-bottom: 20px;">Order #<strong id="trackModalOrderNum"></strong></p>
+
+        <div id="trackingStepperContainer" class="tracking-stepper"></div>
+
+        <div style="background: #FAF7F2; padding: 15px; border-radius: 8px; font-size: 12px; color: #666; margin-top: 20px;">
+            <p><strong>Fulfillment Partner:</strong> Lumiere Luxury Courier Services</p>
+            <p style="margin-top: 4px;"><strong>Estimated Delivery:</strong> 2-4 business days</p>
+            <p style="margin-top: 4px;"><strong>Security Guarantee:</strong> Signature required on delivery.</p>
+        </div>
+    </div>
+</div>
+
+<!-- INVOICE PRINT & DOWNLOAD MODAL -->
+<div id="invoiceModal" class="login-modal">
+    <div class="invoice-box" style="width: 750px; max-height: 90vh; overflow-y: auto;">
+        <div class="no-print" style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+            <button class="btn-dark" onclick="window.print()">🖨️ Print / Download PDF</button>
+            <span class="close-btn" onclick="closeInvoiceModal()">&times;</span>
+        </div>
+        <div id="invoiceContentArea"></div>
+    </div>
+</div>
+
+<!-- CANCEL ORDER MODAL -->
+<div id="cancelModal" class="login-modal">
+    <div class="login-box" style="text-align: left; width: 420px;">
+        <span class="close-btn" onclick="closeCancelModal()">&times;</span>
+        <h2 style="font-family: 'Playfair Display', serif; font-size: 22px; margin-bottom: 15px;">Cancel Order</h2>
+        <p style="font-size: 13px; color: #666; margin-bottom: 15px;">Are you sure you want to cancel Order #<strong id="cancelModalOrderNum"></strong>?</p>
+        <div class="form-row">
+            <label>Reason for Cancellation</label>
+            <select id="cancelReasonSelect" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px;">
+                <option>Ordered by mistake</option>
+                <option>Need to change delivery address</option>
+                <option>Found alternative formulation</option>
+                <option>Other</option>
+            </select>
+        </div>
+        <button class="btn-danger" style="width: 100%; padding: 12px; font-size: 12px; letter-spacing: 1px;" onclick="confirmCancelOrder()">Confirm Cancellation</button>
+    </div>
+</div>
+
+<!-- RETURN REQUEST MODAL -->
+<div id="returnModal" class="login-modal">
+    <div class="login-box" style="text-align: left; width: 450px;">
+        <span class="close-btn" onclick="closeReturnModal()">&times;</span>
+        <h2 style="font-family: 'Playfair Display', serif; font-size: 22px; margin-bottom: 15px;">Request Return / Refund</h2>
+        <p style="font-size: 13px; color: #666; margin-bottom: 15px;">Order #<strong id="returnModalOrderNum"></strong> (Delivered)</p>
+        <div class="form-row">
+            <label>Reason for Return</label>
+            <textarea id="returnReasonText" rows="3" placeholder="Please describe if the product arrived damaged, had an allergic reaction, or wrong item..."></textarea>
+        </div>
+        <button class="btn-luxury" style="width: 100%; padding: 12px; font-size: 12px; letter-spacing: 1px;" onclick="confirmReturnRequest()">Submit Return Request</button>
+    </div>
+</div>
+
+<!-- NEW ADDRESS MODAL -->
+<div id="newAddressModal" class="login-modal">
+    <div class="login-box" style="text-align: left; width: 450px;">
+        <span class="close-btn" onclick="closeNewAddressModal()">&times;</span>
+        <h2 style="font-family: 'Playfair Display', serif; font-size: 22px; margin-bottom: 15px;">Add Delivery Address</h2>
+        <div class="form-row">
+            <label>Full Name</label>
+            <input type="text" id="newAddrName">
+        </div>
+        <div class="form-row">
+            <label>Phone Number</label>
+            <input type="text" id="newAddrPhone">
+        </div>
+        <div class="form-row">
+            <label>Street Address / Apartment</label>
+            <input type="text" id="newAddrStreet">
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <div class="form-row" style="flex: 1;">
+                <label>City</label>
+                <input type="text" id="newAddrCity">
+            </div>
+            <div class="form-row" style="flex: 1;">
+                <label>PIN / Postal Code</label>
+                <input type="text" id="newAddrZip">
+            </div>
+        </div>
+        <label style="display: flex; align-items: center; gap: 8px; font-size: 12px; margin-bottom: 15px;">
+            <input type="checkbox" id="newAddrDefault" checked> Set as default shipping address
+        </label>
+        <button class="btn-luxury" style="width: 100%;" onclick="saveNewAddress()">Save Address</button>
+    </div>
+</div>
+
+<!-- TOAST NOTIFICATION CONTAINER -->
+<div id="lumiereToast">✨ Formulation added to your collection.</div>
+
+<script src="script.js"></script>
+</body>
+</html>
